@@ -88,7 +88,9 @@
         },
         {
             "key": "│ {#34} term    {#keys}│",
-            "type": "terminal"
+            "type": "terminal",
+            // Electron 终端（netcatty 等）会重写 cmdline，默认 format 会把启动参数当终端名
+            "format": "{process-name}{?version} {version}{/}"
         },
         {
             "key": "│ {#32} shell   {#keys}│",

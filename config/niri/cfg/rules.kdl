@@ -6,12 +6,9 @@
       }
     }
 
-    /* Noctalia：layer 命名空间在 5.x（Rust 重写版）后改为不带输出后缀，
-       如 noctalia-bar-default、noctalia-attached-panel（旧版为
-       noctalia-<role>-<output>，如 noctalia-background-eDP-1）。
-       新版自身会通过 ext-background-effect-v1 协议请求模糊（niri 26.04 已支持），
-       这里只为 bar / attached-panel 配兜底规则；
-       注意不要匹配 noctalia-panel-click-shield（全屏透明点击层，blur 开销大）。 */
+    /* Noctalia 5.x（Rust 重写版）起 layer 命名空间不带输出后缀（如 noctalia-bar-default）。
+       新版会通过 ext-background-effect-v1 自行请求模糊，这里只是 bar / attached-panel 的兜底；
+       不要匹配 noctalia-panel-click-shield（全屏透明点击层，blur 开销大）。 */
     layer-rule {
         match namespace="^noctalia-(bar-.*|attached-panel)$"
         background-effect {
@@ -24,12 +21,10 @@
         match app-id="Loupe"
 
         popups {
-            // Matches the default libadwaita pop-up corner radius.
+            // libadwaita 弹窗默认圆角
             geometry-corner-radius 10
 
-            // Note: it'll look better to set background opacity
-            // through your GTK theme CSS and not here.
-            // This is just an example that makes it look obvious.
+            // 透明度更适合放 GTK 主题 CSS，这里只是让效果明显
             opacity 0.5
 
             background-effect {
@@ -38,7 +33,7 @@
         }
     }
 
-    // Enable blur behind the Alacritty terminal.
+    // 终端 / 文件管理器 / spotify 开 blur
     window-rule {
         match app-id="(alacritty|kitty|ghostty|nautilus|spotify)"
 
@@ -57,30 +52,27 @@
     }
 
     window-rule {
-        geometry-corner-radius 10 // Set every window radius to 10
+        geometry-corner-radius 10
         clip-to-geometry true
-        // 对，niri绘制s
         draw-border-with-background false
-        // 新窗口默认不最大化
         open-maximized false
-        // 新窗口默认平铺，而非浮动
-        //open-floating false
 
-        // 全局默认宽度设置为屏幕宽度的 80%
+        // 全局默认宽度 80%
         default-column-width { proportion 0.8; }
         default-window-height {
         	proportion 1.0;
         }
     }
 
-    // 
+    // 半透明窗口统一放这里：合成器 opacity 与全局 background-effect blur
+    // 叠加成毛玻璃。0.0 全透明 / 1.0 不透明，取 0.85。
+    // 注意不要写到上面的无 match 全局规则里：全屏视频/游戏会跟着发灰。
     window-rule {
-        match app-id="lobehub|marktext"
+        match app-id="herdr-app|lobehub|marktext|netcatty|Paseo|OpenLens|Lens"
         default-column-width { proportion 1.0; }
         opacity 0.85
     }
 
-    // if you use steam you will probably like these
     window-rule {
         match app-id="steam"
         exclude title=r#"^[Ss]team$"#
@@ -106,29 +98,21 @@
     }
 
 
-    // 疯狂的悬浮匹配
+    // 工具/设置类小窗一律浮动
     window-rule {
     	match app-id="(kitty|blueberry|guifetch|pavucontrol|pulseaudio|nm-connection-editor|plasma|kcm_|bluedevilwizard|Welcome|illogical-impulse|Zotero|fuzzel)"
     	open-floating true
     }
-    // 宽度1.0
-    // window-rule {
-    // 	match app-id="(zen)"
-    // 	default-column-width {
-    // 		proportion 1.0
-    // 	}
-    // }
     // Dropdown terminal 改用 kitty quick-access-terminal（layer-shell 面板），见 keybinds.kdl 的 Mod+Grave
-    // ghostty 默认宽度见文末 0.5 规则
 
-    // 宽度0.6
+    // 宽度 0.6
     window-rule {
     	match app-id="systemsettings"
     	default-column-width {
     		proportion 0.6
     	}
     }
-    //宽度0.5
+    // 宽度 0.5
     window-rule {
         match app-id="(cc-switch|goland|rustover|google-chrome|clion|CLion|sparkle|kitty|foot|Alacritty)"
 
@@ -136,18 +120,17 @@
     		proportion 0.5;
     	}
     }
-    // 宽度0.3
+    // 宽度 0.3
     window-rule {
      	match app-id="karing"
         default-column-width {
         	proportion 0.3
         }
     }
-    //高度0.5（含 kitty；原先单独 0.8 已被本规则覆盖，已删除）
+    // 高度 0.5
     window-rule {
         match app-id="(goland|rustover|clion|CLion|sparkle|kitty|foot|Alacritty)"
 
-        // Half of the screen high.
         default-window-height {
     		proportion 0.5;
     	}
@@ -157,12 +140,12 @@
       match app-id="microsoft-edge" title=r#"^$"#
       open-floating true
     }
-    // vscode悬浮窗专享
+    // vscode 悬浮
     window-rule {
         match app-id="code" title="^Visual Studio Code$"
         open-floating true
     }
-    // QQ专享
+    // QQ 主窗口
     window-rule {
         match app-id="QQ" title="^QQ$"
         default-column-width {
@@ -176,14 +159,13 @@
             proportion 0.8;
         }
     }
-    // telegram专享
+    // Telegram
     window-rule {
       match app-id="org.telegram.desktop" title="Media viewer"
       open-floating true
         default-window-height {
                     proportion 0.5;
             }
-        // 80% of the screen wide.
         default-column-width {
             proportion 0.5;
         }
@@ -195,7 +177,6 @@
         default-window-height {
                     proportion 0.75;
             }
-        // 80% of the screen wide.
         default-column-width {
                     proportion 0.75;
             }
@@ -208,7 +189,7 @@
     	}
     }
 
-    // EasyConnect: 固定平铺尺寸 817x580
+    // EasyConnect: 固定平铺尺寸 800x500
     window-rule {
     	match app-id="EasyConnect"
     	default-column-width {
@@ -232,30 +213,21 @@
     }
 
     // 钉钉透明覆盖层 / toast 载体窗口（title 与 app-id 同名）：
-    // 钉钉按 X11 全局坐标定位它，在 niri 下会叠在主窗口上，全局 blur 又把
-    // 它渲染成毛玻璃"蒙板"。这里关掉 blur 恢复完全透明（视觉上只剩 toast
-    // 文字小块）、不抢焦点。
-    // 自动关闭原本由 dynamic-float.py 处理，2026-09-28 起脚本已停用
-    // （排查 @人候选弹窗秒关问题，结论：与脚本无关，见该脚本 RULES 注释）。
+    // 钉钉按 X11 全局坐标定位它，在 niri 下会叠在主窗口上，全局 blur 会把它
+    // 渲染成毛玻璃蒙板。这里关 blur 恢复全透明、不抢焦点。
+    // （@人候选弹窗秒关与焦点无关：实测放开 open-focused 也秒关。）
     window-rule {
         match app-id=r#"^com\.alibabainc\.dingtalk$"# title=r#"^com\.alibabainc\.dingtalk$"#
         open-floating true
-        // open-focused false 属原始配置；2026-09-28 实验曾怀疑它导致 @人
-        // 弹窗失焦被关，实测放开焦点后弹窗依然秒关（无关），已恢复原设置。
         open-focused false
         background-effect {
             blur false
         }
     }
 
-    // 【实验记录 2026-09-28】钉钉 X11 弹窗（Form，如 @人候选）被 niri/satellite
-    // 在 map 时从钉钉请求的几何改成浮动默认，导致钉钉 hide（一闪而退）。
-    // 实验结论：
-    //   - 不设规则：钉钉 map 240x98+1727+553 → 被改成 240x900+1280+0 → hide
-    //   - fixed 98：尺寸对了但位置仍被换成工作区原点 → hide
-    //   - fixed 372：与钉钉 map 请求一致，位置仍被换（待验证是否仍 hide）
-    // 注意：niri 无法按尺寸匹配，该规则会命中所有名为 Form 的钉钉弹窗。
-    // 排查期间临时停用，待确定方案后再启用。
+    // 【待办】钉钉 X11 弹窗（title=Form，如 @人候选）map 时几何会被 niri 改成
+    // 浮动默认，导致钉钉 hide。fixed 372 与钉钉请求一致但位置仍被换。
+    // niri 无法按尺寸匹配，该规则会命中所有 Form 弹窗，方案确定前保持停用。
     //window-rule {
     //    match app-id=r#"^com\.alibabainc\.dingtalk$"# title=r#"^Form$"#
     //    open-floating true
@@ -275,8 +247,7 @@
     	}
     }
 
-    // alacritty 宽度已在上方 0.5 组；此处仅保留其余应用
-    // brave 与 helium 宽度已调换：brave 回落到默认宽度 1.0，helium 设为 0.5
+    // helium 0.5；brave 用全局默认 1.0；alacritty 已在上方 0.5 组
     window-rule {
         match app-id="(firefox|wezterm|thunar|helium)"
         default-column-width { proportion 0.5; }
@@ -287,8 +258,8 @@
         default-column-width { proportion 0.3; }
         max-width 500
     }
-    // Zen 授权/Bitwarden 弹窗的浮动改由 scripts/dynamic-float.py 动态处理：
-    // Firefox 系窗口打开后才设置标题，window-rule 的 open-floating 按 title 匹配不到（见 niri FAQ）
+    // 浮动由 scripts/dynamic-float.py 动态处理：Firefox 系窗口打开后才设 title，
+    // open-floating 按 title 匹配不到（见 niri FAQ）
     window-rule {
         match app-id="zen"
         exclude title=r#".*[Bb]itwarden.*"#
@@ -300,31 +271,19 @@
         match app-id="ghostty"
         default-column-width { proportion 0.5; }
     }
-    // Codex: 当前应用宽度 1.0
+    // Codex: 宽度 1.0
     window-rule {
         match app-id="codex"
         default-column-width { proportion 1.0; }
     }
-    // Paseo: 服务启动时默认 100% 窗口宽度
-    window-rule {
-        match app-id="Paseo"
-        default-column-width { proportion 1.0; }
-        // 合成器层面半透明（opacity 与全局 background-effect blur 叠加成毛玻璃）
-        // 0.0 全透明 / 1.0 不透明，Paseo 以长文阅读为主，取 0.85
-        opacity 0.85
-    }
-    // Pebrel: 新窗口默认 100% 宽度
+    // Pebrel: 宽度 1.0
     window-rule {
         match app-id="pebrel"
         default-column-width { proportion 1.0; }
     }
 
-    // magpie 主窗口（app-id 与 title 都是 "magpie"）：浮动，落在工作区右下角。
-    // 尺寸取主屏（DP-3 1920x1054 工作区）上常用的 927x875 折算成比例，
-    // 这样换到笔记本屏（eDP-1 1280x774）也不会撑出工作区，同时保持
-    // 和当前一致的观感。位置 x=19 y=19 相对工作区右下角。
-    // 注意 title 是正则且未锚定时 "magpie" 会同时命中下面的 "magpie panel"，
-    // 因此两条规则都用 ^...$ 锚点。
+    // magpie 主窗口：浮动在右下角。尺寸折算成比例，换小屏不会撑出工作区。
+    // title 正则必须用 ^...$ 锚定，否则会同时命中下面的 "magpie panel"。
     window-rule {
         match app-id=r#"^magpie$"# title=r#"^magpie$"#
         open-floating true
@@ -333,13 +292,11 @@
         default-floating-position x=19 y=19 relative-to="bottom-right"
     }
 
-    // magpie quick panel（点托盘图标弹出的面板）放在右下角。
-    // magpie 自带的 niri 集成（internal/omarchy.NiriPanel）假设 bar 在顶部，
-    // 面板每次打开都会被它搬到“工作区顶部往下 6px”（magpie#1670），覆盖
-    // 这里的定位。因此要让 magpie 不接管面板位置：
-    //   1. patches/apply-magpie-no-niri-panel.sh：改二进制里的 NIRI_SOCKET，
-    //      对所有启动方式生效（magpie 自更新/升级后会失效，需重跑）
-    //   2. ~/.config/autostart/magpie.desktop：启动时去掉 NIRI_SOCKET（兜底）
+    // magpie quick panel（点托盘图标弹出）放右下角。magpie 自带的 niri 集成
+    // 假设 bar 在顶部，会把面板搬到顶部往下 6px（magpie#1670），覆盖这里的定位。
+    // 对策：1) patches/apply-magpie-no-niri-panel.sh 改二进制里的 NIRI_SOCKET
+    //（magpie 升级后失效，需重跑）；2) autostart/magpie.desktop 启动时去掉
+    // NIRI_SOCKET 兜底。
     window-rule {
         match app-id=r#"^magpie$"# title=r#"^magpie panel$"#
         open-floating true

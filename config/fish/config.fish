@@ -58,3 +58,7 @@ set -gx DOCKER_HOST "unix://$XDG_RUNTIME_DIR/docker.sock"
 
 # zoxide
 zoxide init fish | source
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/chengongliang/.local/bin" $PATH
