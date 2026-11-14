@@ -264,7 +264,9 @@
         match app-id="zen"
         exclude title=r#".*[Bb]itwarden.*"#
         default-column-width { proportion 1.0; }
-        opacity 0.9
+        // 与 Paseo 同款半透明（合成器 opacity 叠加全局 blur 成毛玻璃）；
+        // Bitwarden 弹窗走上面那条 0.3 规则，不跟随这里的不透明度
+        opacity 0.85
     }
     // ghostty 宽度 0.5
     window-rule {
