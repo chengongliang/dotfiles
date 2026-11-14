@@ -40,6 +40,11 @@ binds {
     // 收起只是挪到隔壁空 workspace，页面状态和草稿都保留。复用主 profile 登录态。
     Mod+CTRL+A hotkey-overlay-title="DeepSeek 快速对话（收起/取回）" { spawn-sh "$HOME/.config/niri/scripts/deepseek-popup.sh"; }
 
+    // ─── 插件面板 ───
+    // market-watch 是 5.x 插件（$XDG_STATE_HOME/noctalia/plugins/materialized 下），
+    // panel entry 为 watch（另一个 settings 是插件自己的设置面板）；toggle 再按一次关闭。
+    ALT+M hotkey-overlay-title="行情面板" { spawn-sh "noctalia msg panel-toggle chengongliang/market-watch:watch"; }
+
     // ─── Applications ───
     Mod+F12                             hotkey-overlay-title="重启状态栏" { spawn-sh "$HOME/.config/niri/scripts/restart-noctalia.sh"; }
     Mod+Return                          hotkey-overlay-title="Open Terminal: Ghostty" { spawn "ghostty" "-e" "fish"; }
