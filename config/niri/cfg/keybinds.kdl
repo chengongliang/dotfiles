@@ -22,8 +22,8 @@ binds {
     // ALT+E hotkey-overlay-title="AI助手" {
     //     spawn "qs" "-c" "noctalia-shell" "ipc" "call" "plugin:assistant-panel" "toggle"
     // }
-    ALT+Shift+X { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy"; }
-    ALT+Shift+S hotkey-overlay-title="选区截图标注" { spawn "sh" "-c" "grim -g \"$(slurp)\" -t ppm - | satty --filename - --fullscreen --copy-command wl-copy"; }
+    ALT+Shift+X hotkey-overlay-title="选区截图复制" { spawn "mark-shot" "-r" "-t" "c"; }
+    ALT+Shift+S hotkey-overlay-title="选区截图标注" { spawn "mark-shot"; }
     ALT+Shift+H { spawn "switch-hosts-gui"; }
 
     // ─── Notification Center ───
@@ -36,7 +36,7 @@ binds {
     CTRL+ALT+D hotkey-overlay-title="钉钉" { spawn-sh "$HOME/.config/niri/scripts/focus-or-spawn.sh com.alibabainc.dingtalk dingtalk 1280 900"; }
 
     // ─── AI 快捷对话 ───
-    // Helium --app 模式拉起 DeepSeek 浮窗（右下角 480x720）；再按一次收起/取回，
+    // Brave --app 模式拉起 DeepSeek 浮窗（右下角 480x720）；再按一次收起/取回，
     // 收起只是挪到隔壁空 workspace，页面状态和草稿都保留。复用主 profile 登录态。
     Mod+CTRL+A hotkey-overlay-title="DeepSeek 快速对话（收起/取回）" { spawn-sh "$HOME/.config/niri/scripts/deepseek-popup.sh"; }
 

@@ -306,10 +306,10 @@
     }
 
     // DeepSeek 快速对话浮窗（Mod+CTRL+A → scripts/deepseek-popup.sh）。
-    // Helium/Chromium 的 --app 模式会给出形如 chrome-<host>__-<Profile> 的独立
+    // Brave/Chromium 的 --app 模式会给出形如 brave-<host>__-<Profile> 的独立
     // app-id（后缀随 profile 目录名变化），所以只匹配 host 前缀。
     window-rule {
-        match app-id=r#"^chrome-chat\.deepseek\.com"#
+        match app-id=r#"^brave-chat\.deepseek\.com"#
         open-floating true
         default-column-width { fixed 480; }
         default-window-height { fixed 720; }

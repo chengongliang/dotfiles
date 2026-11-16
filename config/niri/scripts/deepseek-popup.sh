@@ -1,10 +1,10 @@
 #!/bin/bash
 # deepseek-popup.sh — Ctrl+Mod+A 唤起 DeepSeek 快速对话浮窗
 #
-# 用 Helium 的 --app 模式启动：无地址栏/标签栏的独立窗口，窗口尺寸、右下角
-# 定位与圆角由 rules.kdl 里 app-id 前缀 ^chrome-chat\.deepseek\.com 的规则决定。
+# 用 Brave 的 --app 模式启动：无地址栏/标签栏的独立窗口，窗口尺寸、右下角
+# 定位与圆角由 rules.kdl 里 app-id 前缀 ^brave-chat\.deepseek\.com 的规则决定。
 #
-# 登录态：--app 不指定 --user-data-dir，所以复用 ~/.config/net.imput.helium/Default，
+# 登录态：--app 不指定 --user-data-dir，所以复用 ~/.config/BraveSoftware/Brave-Browser/Default，
 # 与主浏览器同一份 cookie，登录一次后长期保持。
 #
 # 行为（toggle，类似 quake 终端）：
@@ -20,7 +20,7 @@ set -euo pipefail
 
 # Chromium 系 --app 窗口的 app-id 形如 chrome-<host>__-<Profile 目录名>，
 # 后缀随 profile 变化（Default / Profile 1 ...），故只比前缀。
-APP_ID_PREFIX="chrome-chat.deepseek.com"
+APP_ID_PREFIX="brave-chat.deepseek.com"
 URL="https://chat.deepseek.com"
 
 # 输出一行指令：spawn | hide <window_id> <workspace_ref> | show <window_id> <workspace_ref>
@@ -79,7 +79,7 @@ read -r VERB WID REF <<<"$ACTION"
 case "$VERB" in
     spawn)
         # 新窗口由 niri 自动聚焦；脱离终端会话，避免 spawn-sh 退出时被带走
-        setsid helium-browser --app="$URL" </dev/null >/dev/null 2>&1 &
+        setsid brave --app="$URL" </dev/null >/dev/null 2>&1 &
         ;;
     hide)
         niri msg action move-window-to-workspace --window-id "$WID" --focus false "$REF"
