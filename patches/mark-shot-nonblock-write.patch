@@ -1,0 +1,24 @@
+diff --git a/src/backend/wayland/clipboard/image_source.rs b/src/backend/wayland/clipboard/image_source.rs
+index ee0354c..01bc77b 100644
+--- a/src/backend/wayland/clipboard/image_source.rs
++++ b/src/backend/wayland/clipboard/image_source.rs
+@@ -45,7 +45,18 @@ impl ImageSource {
+     }
+ 
+     /// 【图片剪贴板】【数据发送】按独立文件偏移把完整 PNG 写入 output，返回传输结果，多次粘贴不共享读取位置
+-    pub(super) fn send(&self, mut output: impl Write) -> io::Result<()> {
++    pub(super) fn send(&self, output: File) -> io::Result<()> {
++        // 接收端的 fd 常带 O_NONBLOCK（如 noctalia 的 pipe2：pipe 写满时 write_all 直接返回
++        // EAGAIN 并中止，剪贴板里只剩半张 PNG）。发送本就跑在独立线程，清掉标志后阻塞写。
++        let flags = nix::fcntl::OFlag::from_bits_truncate(nix::fcntl::fcntl(
++            &output,
++            nix::fcntl::FcntlArg::F_GETFL,
++        )?);
++        nix::fcntl::fcntl(
++            &output,
++            nix::fcntl::FcntlArg::F_SETFL(flags & !nix::fcntl::OFlag::O_NONBLOCK),
++        )?;
++        let mut output = &output;
+         let mut buffer = [0; CHUNK];
+         let mut offset = 0;
+         let mut released = 0;

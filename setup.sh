@@ -62,7 +62,9 @@ PACKAGES=(
     zed
 
     # Screenshot + annotation（niri ALT+Shift+X 直接复制 / ALT+Shift+S 标注）
-    grim slurp wl-clipboard satty
+    # mark-shot-bin（AUR，预编译）替代 grim + slurp + satty
+    wl-clipboard
+    mark-shot-bin
 )
 
 # 可选包：仅在 WITH_HYPR=1 时安装
