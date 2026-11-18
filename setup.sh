@@ -61,6 +61,17 @@ PACKAGES=(
     niri
     zed
 
+    # Desktop shell（niri 的 bar / 面板 / 剪贴板 / 锁屏）
+    # noctalia 是 Rust 版；旧 Quickshell/QML 版叫 noctalia-shell，勿混用。
+    # noctalia 来自 CachyOS 仓库，纯 Arch 需从 AUR 或上游安装。
+    # 可选：cachyos-niri-noctalia 提供 CachyOS 的 niri 默认配置与主题。
+    noctalia
+    # 托盘 quick panel（AUR），patches/apply-magpie-no-niri-panel.sh 针对它
+    magpie-bin
+
+    # python：patches/restore-noctalia-workspace-icons.py 需要（tomllib 需 3.11+）
+    python
+
     # Screenshot + annotation（niri ALT+Shift+X 直接复制 / ALT+Shift+S 标注）
     # mark-shot-bin（AUR，预编译）替代 grim + slurp + satty
     wl-clipboard
@@ -72,13 +83,9 @@ OPTIONAL_PACKAGES=(
     # Lock screen（可选项：Win11 风格 hyprlock 锁屏，见 config/hypr/）
     # ttf-wps-fonts 提供 Segoe UI / Segoe UI Semilight / Segoe MDL2 Assets（AUR）
     # noto-fonts-cjk 提供锁屏日期行的中文字形
-    # python：旧版 lock.sh 解析 noctalia 壁纸 JSON 用；2026-10-10 起
-    # config/hypr/scripts/lock.sh 改用 `noctalia msg wallpaper-get`，不再必需
-    # （保留安装项以免其他脚本依赖缺失）
     hyprlock
     ttf-wps-fonts
     noto-fonts-cjk
-    python
 )
 
 echo -e "${CYAN}Installing packages via paru...${NC}"
@@ -176,6 +183,10 @@ echo "  2. SSH keys:         ssh-keygen or copy manually"
 echo "  3. GPG keys:         gpg --import or gpg --gen-key"
 echo "  4. Kube config:      place ~/.kube/config"
 echo "  5. Optional Hyprlock lock screen: re-run WITH_HYPR=1 ./setup.sh (idempotent)"
+echo "  6. External patches (手动执行，见 patches/):"
+echo "       patches/apply-magpie-no-niri-panel.sh"
+echo "       patches/restore-noctalia-workspace-icons.py"
+echo "       patches/apply-fcitx5-mellow-wechat-theme.sh   # 可选，仅用微信输入法皮肤时"
 echo ""
 echo -e "${CYAN}To undo symlinks:${NC}"
 echo "  cd ~/dotfiles && stow --delete -t ~ home && stow --delete -t ~/.config config"

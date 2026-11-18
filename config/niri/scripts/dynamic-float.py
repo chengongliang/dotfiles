@@ -57,6 +57,9 @@ class Rule:
     # close 仅对窗口尺寸命中白名单时生效：钉钉 title 同名的窗口里有
     # 交互弹窗（如表情面板 514x334），不能一刀切
     close_sizes: tuple[tuple[int, int], ...] | None = None
+    # 匹配后把焦点还给上一个窗口。只在该窗口仍是焦点时才动手，
+    # 避免事件延迟到窗口已关闭、niri 已自行回退后再多退一个窗口。
+    refocus: bool = False
 
     def matches(self, window) -> bool:
         if len(self.match) > 0 and not any(m.matches(window) for m in self.match):
@@ -68,6 +71,10 @@ class Rule:
 
 # 在这里添加规则，一个 Rule() = 一个 window-rule {}
 RULES = [
+    # Zen 后台打开的「扩展：…」窗口（title 形如
+    # "扩展： (Vimium C - 全键盘操作浏览器) - — Zen Browser"，存活不到 1 秒）。
+    # 它会把 zen 主窗口一起激活，niri 于是切到 zen 所在工作区；弹回焦点即可。
+    Rule([Match(title=r"^扩展：", app_id=r"^zen$")], refocus=True),
     # Zen OAuth 授权弹窗，如 "Authorize - LINUX DO Connect — Zen Browser"
     Rule(
         [Match(title=r"^Authorize\b", app_id=r"^zen$")],
@@ -140,6 +147,16 @@ def find_window(window_id: int):
     )
 
 
+def focus_previous_if_focused(window_id: int) -> None:
+    """把焦点还给上一个窗口，仅当 window_id 仍是焦点窗口时。"""
+    # zen 在后台打开「扩展：…」窗口时会顺手激活主窗口，niri 跟着切走工作区；
+    # 那个窗口往往不到 1 秒就自己关掉，事件若延迟到关闭之后，niri 已经回退过
+    # 一次，此时再退一次会落到更早的窗口上。
+    focused = next((w for w in niri_json("windows") if w.get("is_focused")), None)
+    if focused is not None and focused["id"] == window_id:
+        niri_action("focus-window-previous")
+
+
 def float_window(window_id: int) -> None:
     # move-window-to-floating 对已浮动窗口是 no-op（非 toggle），可安全重复调用
     niri_action("move-window-to-floating", "--id", str(window_id))
@@ -201,6 +218,9 @@ def apply_rule(window_id: int, rule: Rule) -> None:
         # 略作延迟，让提示文字短暂可见后再关闭（不阻塞主循环太久）
         time.sleep(0.5)
         niri_action("close-window", "--id", str(window_id))
+        return
+    if rule.refocus:
+        focus_previous_if_focused(window_id)
         return
     float_window(window_id)
     size = resize_window(window_id, rule.size) if rule.size else None
