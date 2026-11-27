@@ -1,0 +1,9 @@
+# Brave --app 的 app-id 对应文件名，让状态栏匹配 DeepSeek 图标。
+# 图标来源：https://www.deepseek.com/favicon.ico
+[Desktop Entry]
+Type=Application
+Name=DeepSeek
+Exec=brave --app=https://chat.deepseek.com
+Icon=deepseek
+StartupWMClass=brave-chat.deepseek.com__-Default
+Terminal=false
