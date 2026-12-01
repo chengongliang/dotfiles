@@ -69,6 +69,13 @@ PACKAGES=(
     # 托盘 quick panel（AUR），patches/apply-magpie-no-niri-panel.sh 针对它
     magpie-bin
 
+    # fcitx5 输入法（中文引擎用 rime，classicui.conf 由 config/fcitx5/conf/ 部署）
+    fcitx5 fcitx5-qt fcitx5-gtk fcitx5-configtool fcitx5-rime
+    # mellow-wechat 主题来源，PNG 转换由 patches/ 脚本完成
+    fcitx5-mellow-themes-git
+    # patches/apply-fcitx5-mellow-wechat-theme.sh 需要 svg -> png
+    librsvg
+
     # python：patches/restore-noctalia-workspace-icons.py 需要（tomllib 需 3.11+）
     python
 
@@ -161,10 +168,16 @@ for app in $(find config -maxdepth 1 -mindepth 1 -type d -printf '%f\n'); do
     [[ "$WITH_HYPR" == 0 && "$app" == "hypr" ]] && continue
     backup_existing "$HOME/.config/$app"
 done
+
+# fcitx5 的 conf/ 里混着运行时数据（cached_layouts、kimpanel.conf、各输入法配置）。
+# 若 ~/.config/fcitx5/conf 不存在，stow 会把整个目录折叠成指向仓库的符号链接，
+# 之后 fcitx5 的运行时写入会直接落到仓库里。预先建好目录即可强制按文件级链接。
+mkdir -p "$HOME/.config/fcitx5/conf"
+
 if [[ "$WITH_HYPR" == 1 ]]; then
-    stow -t "$HOME/.config" config
+    stow --no-folding -t "$HOME/.config" config
 else
-    stow --ignore='^hypr$' -t "$HOME/.config" config
+    stow --no-folding --ignore='^hypr$' -t "$HOME/.config" config
 fi
 
 # --- 7. Set default shell to fish ---
@@ -186,7 +199,7 @@ echo "  5. Optional Hyprlock lock screen: re-run WITH_HYPR=1 ./setup.sh (idempot
 echo "  6. External patches (手动执行，见 patches/):"
 echo "       patches/apply-magpie-no-niri-panel.sh"
 echo "       patches/restore-noctalia-workspace-icons.py"
-echo "       patches/apply-fcitx5-mellow-wechat-theme.sh   # 可选，仅用微信输入法皮肤时"
+echo "       patches/apply-fcitx5-mellow-wechat-theme.sh   # mellow-wechat 主题转 PNG，兼容微信候选窗"
 echo ""
 echo -e "${CYAN}To undo symlinks:${NC}"
 echo "  cd ~/dotfiles && stow --delete -t ~ home && stow --delete -t ~/.config config"
