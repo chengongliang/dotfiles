@@ -20,6 +20,19 @@
 # UseDarkTheme=True，由桌面明暗设置决定用哪套。两个变体必须都转 PNG，否则切到深色
 # 时微信候选窗又变白块。
 #
+# 为什么还要自己生成 radio.png / arrow.png：
+# 上游 theme.conf 的 [Menu/CheckBox] 和 [Menu/SubMenu] 引用了 radio.svg / arrow.svg，
+# 但仓库里从来没这两个文件（37 个 commit 全历史都没有），10 个主题全都这样引用。
+# fcitx5 classicui 走 cairo+librsvg，SVG 加载失败时会 fallback 成纯色矩形，不至于崩；
+# 微信内嵌的那份 Qt 没编译 QtSvg，直接读不到 → 菜单里的单选框和子菜单箭头是空白。
+# 所以这里按同样的几何自己生成一对 PNG：圆点 24x24、箭头 6x12，与 fcitx5 自带
+# default 主题的图标逐像素一致（magick compare AE = 0），只是颜色按主题明暗单独选。
+#
+# 为什么不直接拷贝 /usr/share/fcitx5/themes/default/radio.svg：
+# default 的图标写死 #c0c0c0，在浅色面板 #f9f9f9 上对比度只有 1.73:1（几乎看不见），
+# 在暗色面板 #1e2022 上才是正常的 8.98:1。所以明暗两套要各用各的颜色，
+# 不能在仓库里存一份二进制、也不适合从别处拷。
+#
 # 主题不放 config/ 走 Stow：它覆盖的是 /usr/share 下 AUR 包安装的第三方主题，
 # 属于"外部组件的本地修改"，按仓库约定应放在 patches/。
 #
@@ -35,6 +48,13 @@ DEST_ROOT="$HOME/.local/share/fcitx5/themes"
 CONF_FILE="$HOME/.config/fcitx5/conf/classicui.conf"
 LIGHT_THEME="mellow-wechat"
 DARK_THEME="mellow-wechat-dark"
+
+# 菜单图标颜色：按候选窗里的文字颜色（InputPanel/NormalColor）走，
+# 保证和候选词同深同浅。浅色主题 #000000 直接用会太重（像实心圆盘），
+# 取 #5f6368（Google Material 的次级文字灰）：在 #f9f9f9 面板上 5.75:1，够醒目但不抢眼。
+# 深色主题用 #bcbcbc，与它的 NormalColor 一致，#1e2022 面板上 8.61:1。
+ICON_COLOR_LIGHT="#5f6368"
+ICON_COLOR_DARK="#bcbcbc"
 
 CHECK_ONLY=0
 [[ "${1:-}" == "--check" ]] && CHECK_ONLY=1
@@ -58,6 +78,11 @@ if [[ "$CHECK_ONLY" == 1 ]]; then
                 patch="PNG 已就位，微信兼容"
             else
                 patch="仍是 SVG，微信里会显示纯白候选窗"
+            fi
+            if [[ -f "$dst/radio.png" && -f "$dst/arrow.png" ]]; then
+                patch+="；菜单图标已就位"
+            else
+                patch+="；菜单图标缺失（子菜单箭头/单选框空白）"
             fi
         else
             patch="未安装补丁版"
@@ -86,6 +111,21 @@ if ((${#missing[@]} > 0)); then
     exit 1
 fi
 
+# 生成菜单图标 PNG。几何照抄 fcitx5 自带 default 主题：
+#   radio.svg  24x24，viewBox 0 0 6.35 6.35，圆心 (3.175,3.175) r=1.0583334
+#   arrow.svg   6x12，viewBox 0 0 1.5875 3.175，三角形 (0,0)-(1.5875,1.5875)-(0,3.175)
+# 与 default 的图标逐像素一致（magick compare AE = 0），只把写死的 #c0c0c0 换成主题色。
+emit_icon() {
+    local kind="$1" dest="$2" color="$3"
+    local svg
+    case "$kind" in
+        radio) svg='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 6.35 6.35"><circle cx="3.175" cy="3.175" r="1.0583334" fill="'"$color"'"/></svg>' ;;
+        arrow) svg='<svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 1.5875 3.175"><path d="M 0,0 1.5875,1.5875 0,3.175 z" fill="'"$color"'"/></svg>' ;;
+        *) echo "emit_icon: 未知图标类型 $kind" >&2; return 1 ;;
+    esac
+    printf '%s' "$svg" | rsvg-convert -o "$dest" -
+}
+
 for t in "${THEMES[@]}"; do
     src="$SRC_ROOT/$t"
     dst="$DEST_ROOT/$t"
@@ -108,10 +148,27 @@ for t in "${THEMES[@]}"; do
         rsvg-convert "$src/$img.svg" -o "$dst/$img.png"
     done
 
-    # theme.conf 里把 Image=panel.svg / Image=highlight.svg 换成 .png
-    sed -i -E 's@^Image=(panel|highlight)\.svg$@Image=\1.png@' "$dst/theme.conf"
+    # 菜单图标：同样走 PNG（微信内嵌 Qt 读不了 SVG），几何跟 default 主题一致。
+    icon_color="$ICON_COLOR_LIGHT"
+    [[ "$t" == "$DARK_THEME" ]] && icon_color="$ICON_COLOR_DARK"
+    emit_icon radio  "$dst/radio.png"   "$icon_color"
+    emit_icon arrow  "$dst/arrow.png"   "$icon_color"
 
-    echo "已安装 $t -> $dst（PNG: panel $(wc -c < "$dst/panel.png") 字节 / highlight $(wc -c < "$dst/highlight.png") 字节）"
+    # theme.conf 里把 Image=panel.svg / Image=highlight.svg / Image=radio.svg /
+    # Image=arrow.svg 都换成对应的 .png
+    sed -i -E 's@^Image=(panel|highlight|radio|arrow)\.svg$@Image=\1.png@' "$dst/theme.conf"
+
+    # 防御：AUR 的 PKGBUILD 用 `find . -name "*mellow-*" -type d` 全量 cp，
+    # mellow-2x/ 里的同名主题会覆盖 1x 版本（顺序取决于 readdir，不稳定）。
+    # 被覆盖后 panel.svg 是 62x62、Margin 是 30，在本机（niri/Wayland，1.25/1.75
+    # 分数缩放）下候选窗会大一圈。2x 素材是给 X11 HiDPI 补的，Wayland 由
+    # classicui 自己缩放，该用 1x。这里直接比对边距拦截。
+    if ! grep -qE '^Left=15$' "$dst/theme.conf"; then
+        echo "警告: $t 的 Margin Left 不是 15，疑似被 mellow-2x 覆盖（AUR 打包顺序问题）" >&2
+        echo "      用 2x 素材在 Wayland 下候选窗会偏大，建议重装 AUR 包再跑本脚本" >&2
+    fi
+
+    echo "已安装 $t -> $dst（panel $(wc -c < "$dst/panel.png")B / highlight $(wc -c < "$dst/highlight.png")B / radio $(wc -c < "$dst/radio.png")B / arrow $(wc -c < "$dst/arrow.png")B）"
 done
 
 # 设置明暗双主题；只改这三行，其余 classicui.conf 内容保持不变（可重复执行）。
