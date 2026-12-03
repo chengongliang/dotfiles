@@ -1,0 +1,22 @@
+[Unit]
+Description=ToDesk 本地服务（127.0.0.1:35600）
+# 为什么不用 todesk-bin 自带的 /usr/lib/systemd/system/todeskd.service：
+# 该 unit 用 User=root 跑同一个二进制，但 ToDesk_Service 在 root 下以 status=0
+# 立即退出，而 ExecStop=/bin/kill -SIGINT $MAINPID 此时 $MAINPID 已为空，
+# kill 报「参数不够」→ systemd 判为失败 → Restart=on-failure 每 3 秒无限重启，
+# 35600 端口从未被监听。主程序因此每 2 秒重连失败（tcp end connect! ret=-1），
+# 主线程空转 20~36% CPU 并反复重绘 UI，表现为 ToDesk 窗口一直闪。
+# 该二进制本身是前台常驻的，交给用户级服务托管即可（普通用户下 /var/log/todesk
+# 无写权限，仅产生可忽略的 boost exception，不影响监听）。
+After=niri.service
+Wants=niri.service
+PartOf=niri.service
+
+[Service]
+Type=simple
+ExecStart=/opt/todesk/bin/ToDesk_Service
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

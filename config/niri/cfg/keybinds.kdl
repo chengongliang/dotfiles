@@ -55,6 +55,10 @@ binds {
     Mod+Ctrl+Shift+Return               hotkey-overlay-title="Open Terminal: Kitty" { spawn "kitty" "-e" "fish"; }
     Mod+Space                           hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+B                               hotkey-overlay-title="Open Browser: zen-browser" { spawn "zen-browser"; }
+    // Little Zen（Zen 1.25b+）全局唤醒：已有浮窗→聚焦，没有→让 Zen 自己新建。
+    // Zen 没有 CLI/DBus 入口，niri 也没有 global shortcuts portal，脚本用
+    // wtype 向聚焦的 Zen 主窗合成内置 Alt+L；窗口规则见 cfg/rules.kdl。
+    ALT+L                               hotkey-overlay-title="Little Zen（全局唤醒）" { spawn-sh "$HOME/.config/niri/scripts/little-zen.sh"; }
     Mod+Shift+B                         hotkey-overlay-title="Open Browser: Brave" { spawn "brave"; }
     Mod+ALT+L                           hotkey-overlay-title="锁屏" { spawn-sh "$HOME/.config/niri/scripts/lock.sh"; }
     Mod+Shift+Q                        hotkey-overlay-title="Session Menu: noctalia sessionMenu" { spawn-sh "noctalia msg panel-toggle session"; }

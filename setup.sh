@@ -59,6 +59,8 @@ PACKAGES=(
     bottom
     yazi
     niri
+    # wtype：little-zen.sh 向 Zen 合成 Alt+L（Wayland 虚拟键盘）
+    wtype
     zed
 
     # Desktop shell（niri 的 bar / 面板 / 剪贴板 / 锁屏）
@@ -198,6 +200,7 @@ echo "  4. Kube config:      place ~/.kube/config"
 echo "  5. Optional Hyprlock lock screen: re-run WITH_HYPR=1 ./setup.sh (idempotent)"
 echo "  6. External patches (手动执行，见 patches/):"
 echo "       patches/apply-magpie-no-niri-panel.sh"
+echo "       patches/apply-magpie-panel-keep-open.sh"
 echo "       patches/restore-noctalia-workspace-icons.py"
 echo "       patches/apply-fcitx5-mellow-wechat-theme.sh   # mellow-wechat 主题转 PNG，兼容微信候选窗"
 echo ""

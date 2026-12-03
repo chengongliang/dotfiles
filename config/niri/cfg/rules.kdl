@@ -68,7 +68,7 @@
     // 叠加成毛玻璃。0.0 全透明 / 1.0 不透明，取 0.85。
     // 注意不要写到上面的无 match 全局规则里：全屏视频/游戏会跟着发灰。
     window-rule {
-        match app-id="com.t3tools.T3Code|herdr-app|lobehub|marktext|netcatty|Paseo|OpenLens|Lens|kettu"
+        match app-id="antigravity|com.t3tools.T3Code|herdr-app|lobehub|marktext|netcatty|Paseo|OpenLens|Lens|kettu"
         default-column-width { proportion 1.0; }
         opacity 0.85
     }
@@ -104,6 +104,13 @@
     	open-floating true
     }
     // Dropdown terminal 改用 kitty quick-access-terminal（layer-shell 面板），见 keybinds.kdl 的 Mod+Grave
+
+    // ToDesk 主窗口声明 min_size = max_size = 910x580（固定不可缩放），
+    // 平铺时与 niri 反复争夺尺寸导致持续闪烁；必须浮动。
+    window-rule {
+    	match app-id="ToDesk"
+    	open-floating true
+    }
 
     // 宽度 0.6
     window-rule {
@@ -267,6 +274,25 @@
         // 与 Paseo 同款半透明（合成器 opacity 叠加全局 blur 成毛玻璃）；
         // Bitwarden 弹窗走上面那条 0.3 规则，不跟随这里的不透明度
         opacity 0.85
+    }
+    // Zen Little Zen（1.25b+）：680x66 的地址栏形态，导航后展开到上次尺寸
+    // （默认 1200x800）。标题形如 "Little Zen" 或 "<页面标题> — Little Zen"。
+    // 注意不要设 default-column-width/height：会把地址栏形态直接撑大，尺寸
+    // 交给 Zen 自己管。open-floating 只是兜底——Firefox 系标题上报晚，实际
+    // 浮动与「展开后重新居中」由 scripts/dynamic-float.py 的 follow 规则做。
+    window-rule {
+        match app-id=r#"^zen$"# title=r#"Little Zen$"#
+        open-floating true
+        geometry-corner-radius 12
+        clip-to-geometry true
+        border { off; }
+        focus-ring { off; }
+        shadow {
+            on;
+            softness 30;
+            spread 5;
+            color "#00000060";
+        }
     }
     // ghostty 宽度 0.5
     window-rule {

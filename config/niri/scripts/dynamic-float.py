@@ -12,7 +12,8 @@ https://github.com/niri-wm/niri/discussions/1599
 
 由 autostart.kdl 通过 spawn-sh-at-startup 启动。规则列表 RULES（见下方）
 的语义等同 niri 配置里的 window-rule {}（match 任一命中且不命中 exclude），
-另支持 size=（浮动后固定尺寸）与 center=True（浮动后居中到所在显示器）。
+另支持 size=（浮动后固定尺寸）、center=True（浮动后居中到所在显示器）与
+follow=True（持续跟随：保持浮动，并在每次窗口尺寸变化后重新居中）。
 """
 
 import fcntl
@@ -60,6 +61,9 @@ class Rule:
     # 匹配后把焦点还给上一个窗口。只在该窗口仍是焦点时才动手，
     # 避免事件延迟到窗口已关闭、niri 已自行回退后再多退一个窗口。
     refocus: bool = False
+    # follow：窗口打开后会自己 resize（Little Zen 680x66 → 1200x800），
+    # 需要持续监听：保持浮动，并在每次尺寸变化后重新居中。
+    follow: bool = False
 
     def matches(self, window) -> bool:
         if len(self.match) > 0 and not any(m.matches(window) for m in self.match):
@@ -83,6 +87,11 @@ RULES = [
     ),
     # Zen Bitwarden 密码管理器弹窗（同样存在标题延迟设置的问题）
     Rule([Match(title=r"[Bb]itwarden", app_id=r"^zen$")]),
+    # Zen Little Zen（1.25b+）浮窗：标题 "Little Zen"（地址栏形态）或
+    # "<页面标题> — Little Zen"（展开后）。初始 680x66，导航后 Zen 自己
+    # resize 到上次尺寸（默认 1200x800）。Wayland 下 window.moveTo 无效，
+    # 展开后不会自动居中，靠 follow 持续补 center-window。
+    Rule([Match(title=r"Little Zen$", app_id=r"^zen$")], follow=True),
     # 钉钉透明覆盖层 / toast 载体（title 与 app-id 同名）：经 xwayland-satellite
     # 丢失 X11 input region，整层悬浮挡住主窗口点击，只能等它自动消失。
     # 直接关闭（钉钉自身几秒后也会销毁它，提前关闭无副作用）。
@@ -228,6 +237,37 @@ def apply_rule(window_id: int, rule: Rule) -> None:
         center_window(window_id, size)
 
 
+def apply_follow_rule(window, windows) -> None:
+    """保持窗口浮动，并在尺寸变化后重新居中（Little Zen 地址栏 ↔ 页面）。"""
+    window_id = window["id"]
+    previous = windows.get(window_id) or {}
+    if not window.get("is_floating"):
+        # 事件流很密，move-window-to-floating 对已浮动窗口虽是 no-op，
+        # 也别每个事件都 fork 一次 niri。
+        float_window(window_id)
+        window["is_floating"] = True
+
+    size = tuple((window.get("layout") or {}).get("window_size") or ())
+    previous_size = tuple(previous.get("follow_size") or ())
+    now = time.monotonic()
+    if size:
+        window["follow_size"] = size
+    elif previous_size:
+        window["follow_size"] = previous_size
+
+    if size and (not previous_size or size != previous_size):
+        # 首次出现立即居中；之后等 120ms 让 resize 落定再居中，避免
+        # 连续 resize 事件把窗口来回搬。
+        window["center_due"] = now if not previous_size else now + 0.12
+    else:
+        window["center_due"] = previous.get("center_due")
+
+    due = window.get("center_due")
+    if due is not None and now >= due:
+        niri_action("center-window", "--id", str(window_id))
+        window["center_due"] = None
+
+
 def update_matched(window, windows, *, allow_new: bool = False) -> None:
     now = time.monotonic()
     previous_window = windows.get(window["id"])
@@ -235,13 +275,21 @@ def update_matched(window, windows, *, allow_new: bool = False) -> None:
     if previous_window is None and allow_new:
         deadline = now + INITIALIZATION_TIMEOUT
     window["match_deadline"] = deadline
-    if deadline is None or now >= deadline:
-        window["match_deadline"] = None
-        return
     if not window.get("app_id"):
         return
 
     matched_rule = next((rule for rule in RULES if rule.matches(window)), None)
+    if matched_rule is not None and matched_rule.follow:
+        # follow 规则不受 10s 初始化窗口限制：Little Zen 打开后还会从
+        # 地址栏条展开成页面窗口。
+        window["match_deadline"] = None
+        apply_follow_rule(window, windows)
+        return
+
+    if deadline is None or now >= deadline:
+        window["match_deadline"] = None
+        return
+
     if matched_rule is None:
         title = (window.get("title") or "").strip().casefold()
         if title not in PLACEHOLDER_TITLES:
