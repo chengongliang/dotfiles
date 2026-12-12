@@ -75,6 +75,12 @@ RULES = [
     # "扩展： (Vimium C - 全键盘操作浏览器) - — Zen Browser"，存活不到 1 秒）。
     # 它会把 zen 主窗口一起激活，niri 于是切到 zen 所在工作区；弹回焦点即可。
     Rule([Match(title=r"^扩展：", app_id=r"^zen$")], refocus=True),
+    # ZenLittleWindow.sys.mjs 的网页小窗默认尺寸（逻辑像素）
+    Rule(
+        [Match(title=r"(?:^| — )(?:Zen 小窗|Little Zen)$", app_id=r"^zen$")],
+        size=(1200, 800),
+        center=True,
+    ),
     # Zen OAuth 授权弹窗，如 "Authorize - LINUX DO Connect — Zen Browser"
     Rule(
         [Match(title=r"^Authorize\b", app_id=r"^zen$")],
