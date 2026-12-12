@@ -79,6 +79,12 @@ RULES = [
     # "扩展： (Vimium C - 全键盘操作浏览器) - — Zen Browser"，存活不到 1 秒）。
     # 它会把 zen 主窗口一起激活，niri 于是切到 zen 所在工作区；弹回焦点即可。
     Rule([Match(title=r"^扩展：", app_id=r"^zen$")], refocus=True),
+    # ZenLittleWindow.sys.mjs 的网页小窗默认尺寸（逻辑像素）
+    Rule(
+        [Match(title=r" — (?:Zen 小窗|Little Zen)$", app_id=r"^zen$")],
+        size=(1200, 800),
+        follow=True,
+    ),
     # Zen OAuth 授权弹窗，如 "Authorize - LINUX DO Connect — Zen Browser"
     Rule(
         [Match(title=r"^Authorize\b", app_id=r"^zen$")],
@@ -91,7 +97,7 @@ RULES = [
     # "<页面标题> — Little Zen"（展开后）。初始 680x66，导航后 Zen 自己
     # resize 到上次尺寸（默认 1200x800）。Wayland 下 window.moveTo 无效，
     # 展开后不会自动居中，靠 follow 持续补 center-window。
-    Rule([Match(title=r"Little Zen$", app_id=r"^zen$")], follow=True),
+    Rule([Match(title=r"^(?:Zen 小窗|Little Zen)$", app_id=r"^zen$")], follow=True),
     # 钉钉透明覆盖层 / toast 载体（title 与 app-id 同名）：经 xwayland-satellite
     # 丢失 X11 input region，整层悬浮挡住主窗口点击，只能等它自动消失。
     # 直接关闭（钉钉自身几秒后也会销毁它，提前关闭无副作用）。
@@ -284,6 +290,9 @@ def update_matched(window, windows, *, allow_new: bool = False) -> None:
         # 地址栏条展开成页面窗口。
         window["match_deadline"] = None
         apply_follow_rule(window, windows)
+        if matched_rule.size and not (previous_window or {}).get("page_sized"):
+            resize_window(window["id"], matched_rule.size)
+        window["page_sized"] = matched_rule.size is not None
         return
 
     if deadline is None or now >= deadline:
