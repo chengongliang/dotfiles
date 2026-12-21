@@ -4,10 +4,14 @@ source /usr/share/cachyos-fish-config/cachyos-config.fish
 # g（Go 版本管理器）环境
 if test -s "$HOME/.g/env.fish"; and source "$HOME/.g/env.fish"; end
 
-# 覆盖 greeting：仅在终端足够大时显示 fastfetch
+# 覆盖 greeting：按终端宽度自适应显示 fastfetch，避免半屏/窄屏错位
 function fish_greeting
-    if test $COLUMNS -ge 73; and test $LINES -ge 24
-        fastfetch
+    if test $LINES -ge 24
+        if test $COLUMNS -ge 90
+            fastfetch
+        else if test $COLUMNS -ge 56
+            fastfetch --logo none
+        end
     end
 end
 
