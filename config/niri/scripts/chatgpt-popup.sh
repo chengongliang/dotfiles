@@ -1,8 +1,8 @@
 #!/bin/bash
-# deepseek-popup.sh — Ctrl+Mod+A 唤起 DeepSeek 快速对话浮窗
+# chatgpt-popup.sh — Ctrl+Mod+A 唤起 ChatGPT 快速对话浮窗
 #
 # 用 Brave 的 --app 模式启动：无地址栏/标签栏的独立窗口，窗口尺寸、右下角
-# 定位与圆角由 rules.kdl 里 app-id 前缀 ^brave-chat\.deepseek\.com 的规则决定。
+# 定位与圆角由 rules.kdl 里 app-id 前缀 ^brave-chatgpt\.com 的规则决定。
 #
 # 登录态：--app 不指定 --user-data-dir，所以复用 ~/.config/BraveSoftware/Brave-Browser/Default，
 # 与主浏览器同一份 cookie，登录一次后长期保持。
@@ -13,15 +13,15 @@
 #   窗口在别处/看不见        → 移回当前聚焦 workspace 并聚焦
 #
 # 收起用「移 workspace」而不是关窗口：Chromium 的 --app 窗口每次启动只会加载
-# --app 给的 URL，真关掉再开就回到 DeepSeek 首页、对话和草稿全丢。挪到空
+# --app 给的 URL，真关掉再开就回到 ChatGPT 首页、对话和草稿全丢。挪到空
 # workspace 后窗口进程仍在，Ctrl+Mod+A 一按即可原样取回（niri 的空 workspace
 # 在尾部只保留一个，不会越收越多）。
 set -euo pipefail
 
 # Chromium 系 --app 窗口的 app-id 形如 chrome-<host>__-<Profile 目录名>，
 # 后缀随 profile 变化（Default / Profile 1 ...），故只比前缀。
-APP_ID_PREFIX="brave-chat.deepseek.com"
-URL="https://chat.deepseek.com"
+APP_ID_PREFIX="brave-chatgpt.com"
+URL="https://chatgpt.com"
 
 # 输出一行指令：spawn | hide <window_id> <workspace_ref> | show <window_id> <workspace_ref>
 ACTION="$(python3 - "$APP_ID_PREFIX" <<'PY'

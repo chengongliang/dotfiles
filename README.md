@@ -95,38 +95,9 @@ stow -t ~/.config config
 | Terminals | Kitty, Alacritty, Ghostty |
 | Zellij | Explicit keybindings, strider filepicker, session-manager welcome screen |
 | Window manager | niri |
-| Lock screen | optional hyprlock, styled after the Windows 11 lock screen; noctalia fallback elsewhere |
+| Lock screen | noctalia shell (`Mod+Alt+L` -> `niri/scripts/lock.sh`) |
 | CLI tools | btop, bottom, fastfetch, lazygit, yazi, paru |
 | Git | XDG global ignore file (identity/proxy config is local-only) |
-
-### Lock screen
-
-`config/hypr/` holds a hyprlock setup that mimics the Windows 11 idle lock
-screen: sharp wallpaper, a large clock near the top, a bold date underneath,
-and no avatar or password box until you start typing.
-
-This is an **optional** component, enabled only on machines that use it:
-`setup.sh` asks once (or force it with `WITH_HYPR=1`); when disabled it skips
-the `hyprlock`/font packages and stows the config with `--ignore='^hypr$'`.
-The niri keybind always points at `~/.config/niri/scripts/lock.sh`, a small
-shim: on machines with the optional config deployed (and `hyprlock` installed)
-it runs the hyprlock script, everywhere else it falls back to noctalia's own
-lock screen.
-
-The wallpaper follows whatever the noctalia shell is currently using.
-`scripts/lock.sh` asks noctalia for the current wallpaper
-(`noctalia msg wallpaper-get`), writes a throwaway runtime
-config into `$XDG_RUNTIME_DIR`, and hands that to `hyprlock -c`, so
-`hyprlock.conf` itself stays generic and machine-independent. If the query
-fails it falls back to the wallpaper bundled with noctalia.
-
-noctalia's idle `lockCommand` can also point at
-`~/.config/hypr/scripts/lock.sh`; noctalia's own settings are not tracked, so
-on a new machine set that by hand. Fonts come from `ttf-wps-fonts`
-(Segoe UI family) and `noto-fonts-cjk` (CJK date line).
-
-Note: `font_size` in `hyprlock.conf` is in **points**, not pixels — hyprgraphics
-calls `pango_font_description_set_size()` at 96 DPI, so rendered px = pt x 4/3.
 
 ## Verification
 
@@ -136,12 +107,6 @@ Useful checks after changes:
 bash -n setup.sh
 stow --simulate -t ~ home
 stow --simulate -t ~/.config config
-```
-
-For lock screen script changes:
-
-```bash
-bash -n config/hypr/scripts/lock.sh
 ```
 
 For Fish config changes:

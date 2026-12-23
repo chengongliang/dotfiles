@@ -1,6 +1,15 @@
 // ────────────── Startup Applications ──────────────
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Miscellaneous#spawn-sh-at-startup
 
+// Fcitx5 输入法：**不要在这里 spawn**。
+// 2026-12-07 实测：niri.service 的 Wants=xdg-desktop-autostart.target，
+// /etc/xdg/autostart/org.fcitx.Fcitx5.desktop 已被转成
+// app-org.fcitx.Fcitx5@autostart.service 并在登录时正常启动。
+// 之前以为 niri 不读 XDG autostart、在此 spawn 是错的；而 spawn 出来的
+// 进程会落在触发它的终端 scope（app-niri-ghostty-*.scope）里，
+// 关窗口即带走输入法。真正要修的是那个单元缺 Restart，见
+// config/systemd/user/app-org.fcitx.Fcitx5@autostart.service.d/restart.conf。
+
     // Noctalia 5.x（Rust 重写版，无 Qt 依赖）：CachyOS 官方自 cachyos-niri-noctalia
     // 1.4.0 起改用新版（/etc/skel 即 spawn-at-startup "noctalia"）。
     // 2026-10-10 迁移：旧版 noctalia-shell(quickshell/Qt6) 在 Qt 6.11→6.12 升级后

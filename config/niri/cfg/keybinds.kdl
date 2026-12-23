@@ -36,9 +36,9 @@ binds {
     CTRL+ALT+D hotkey-overlay-title="钉钉" { spawn-sh "$HOME/.config/niri/scripts/focus-or-spawn.sh com.alibabainc.dingtalk dingtalk 1280 900"; }
 
     // ─── AI 快捷对话 ───
-    // Brave --app 模式拉起 DeepSeek 浮窗（右下角 480x720）；再按一次收起/取回，
+    // Brave --app 模式拉起 ChatGPT 浮窗（右下角 480x720）；再按一次收起/取回，
     // 收起只是挪到隔壁空 workspace，页面状态和草稿都保留。复用主 profile 登录态。
-    Mod+CTRL+A hotkey-overlay-title="DeepSeek 快速对话（收起/取回）" { spawn-sh "$HOME/.config/niri/scripts/deepseek-popup.sh"; }
+    Mod+CTRL+A hotkey-overlay-title="ChatGPT 快速对话（收起/取回）" { spawn-sh "$HOME/.config/niri/scripts/chatgpt-popup.sh"; }
 
     // ─── 插件面板 ───
     // market-watch 是 5.x 插件（$XDG_STATE_HOME/noctalia/plugins/materialized 下），
@@ -55,10 +55,6 @@ binds {
     Mod+Ctrl+Shift+Return               hotkey-overlay-title="Open Terminal: Kitty" { spawn "kitty" "-e" "fish"; }
     Mod+Space                           hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+B                               hotkey-overlay-title="Open Browser: zen-browser" { spawn "zen-browser"; }
-    // Little Zen（Zen 1.25b+）全局唤醒：已有浮窗→聚焦，没有→让 Zen 自己新建。
-    // Zen 没有 CLI/DBus 入口，niri 也没有 global shortcuts portal，脚本用
-    // wtype 向聚焦的 Zen 主窗合成内置 Alt+L；窗口规则见 cfg/rules.kdl。
-    ALT+L                               hotkey-overlay-title="Little Zen（全局唤醒）" { spawn-sh "$HOME/.config/niri/scripts/little-zen.sh"; }
     Mod+Shift+B                         hotkey-overlay-title="Open Browser: Brave" { spawn "brave"; }
     Mod+ALT+L                           hotkey-overlay-title="锁屏" { spawn-sh "$HOME/.config/niri/scripts/lock.sh"; }
     Mod+Shift+Q                        hotkey-overlay-title="Session Menu: noctalia sessionMenu" { spawn-sh "noctalia msg panel-toggle session"; }

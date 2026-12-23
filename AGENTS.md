@@ -5,7 +5,7 @@
 这是个人 dotfiles 仓库，使用 Git 和 GNU Stow 管理配置文件。
 
 - `home/`：部署到 `$HOME`，包含 `.npmrc`、`.local/bin/` 等。Git 身份、代理和凭据助手由本地 `~/.gitconfig` 维护，仓库不跟踪。
-- `config/`：部署到 `$HOME/.config`，包含 fish、Neovim、kitty、alacritty、ghostty、niri、fastfetch、lazygit、zed 等应用配置。其中 `config/hypr/`（Win11 风格 hyprlock 锁屏）是**可选项**，只在需要它的机器上启用（`setup.sh` 会询问，或用 `WITH_HYPR=1` 强制启用）。`config/zed/settings.json` 含私有模型/网关名单，仓库不跟踪，新机器需手动准备。
+- `config/`：部署到 `$HOME/.config`，包含 fish、Neovim、kitty、alacritty、ghostty、niri、fastfetch、lazygit、zed 等应用配置。锁屏入口是 `config/niri/scripts/lock.sh`：本机存在 `~/.config/hypr/scripts/lock.sh` 且装了 `hyprlock` 就走它，否则回退 noctalia 自带锁屏。Win11 风格的 hyprlock 配置（`~/.config/hypr/`）**不在本仓库管理**，属机器本地配置，新机器需手动搬。`config/zed/settings.json` 含私有模型/网关名单，仓库不跟踪，新机器需手动准备。
 - `patches/`：针对**外部安装**组件（例如 noctalia-shell 的 clipper 插件、AUR 安装的 fcitx5 主题）的补丁与重新应用脚本，**不参与 Stow 部署**。外部组件升级会覆盖其安装目录，升级后重新执行对应脚本即可恢复修改。
 - `setup.sh`：新机器 bootstrap 脚本，主要面向 Arch 系发行版，并依赖 `paru`。
 
@@ -19,13 +19,6 @@ stow --no-folding -t ~/.config config
 ```
 
 注意 `--no-folding`：`config/` 下有些目录混着应用的运行时数据（例如 `config/fcitx5/conf/` 旁边就是 fcitx5 写的 `cached_layouts`、`kimpanel.conf`）。如果目标目录不存在，stow 默认会把整个源目录折叠成一个符号链接，运行时数据就会直接写进仓库。
-
-可选的 hyprlock 锁屏（`config/hypr/`）默认随 `stow --no-folding -t ~/.config config` 一起部署；
-不需要它的机器可以单独撤销：
-
-```bash
-unlink ~/.config/hypr   # 或用 setup.sh 部署时 WITH_HYPR=0，会自动排除
-```
 
 撤销部署：
 

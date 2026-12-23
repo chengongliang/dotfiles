@@ -1,0 +1,9 @@
+# Brave --app 的 app-id 对应文件名，让状态栏匹配 ChatGPT 图标。
+# 图标来源：https://cdn.oaistatic.com/assets/favicon-l4nq08hd.svg
+[Desktop Entry]
+Type=Application
+Name=ChatGPT
+Exec=brave --app=https://chatgpt.com
+Icon=chatgpt
+StartupWMClass=brave-chatgpt.com__-Default
+Terminal=false
