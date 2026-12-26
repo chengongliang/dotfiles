@@ -95,10 +95,28 @@ stow -t ~/.config config
 | Terminals | Kitty, Alacritty, Ghostty |
 | Zellij | Explicit keybindings, strider filepicker, session-manager welcome screen |
 | Window manager | niri |
-| Lock screen | noctalia shell (`Mod+Alt+L` -> `niri/scripts/lock.sh`) |
+| Lock screen | optional hyprlock with Hyprlock-Dots Layout 12; noctalia fallback elsewhere |
 | CLI tools | btop, bottom, fastfetch, lazygit, yazi, paru |
 | Git | XDG global ignore file (identity/proxy config is local-only) |
 
+### Lock screen
+
+`config/hypr/` adapts [Hyprlock-Dots Layout 12](https://github.com/mahaveergurjar/Hyprlock-Dots#layout-12).
+The original starry wallpaper has a blurred left panel for the clock, date,
+username, password field, and media card. It does not follow the noctalia desktop wallpaper.
+
+This is an **optional** component, enabled only on machines that use it:
+`setup.sh` asks once (or force it with `WITH_HYPR=1`); when disabled it skips
+the `hyprlock`/font packages and stows the config with `--ignore='^hypr$'`.
+The niri keybind always points at `~/.config/niri/scripts/lock.sh`, a small
+shim: on machines with the optional config deployed (and `hyprlock` installed)
+it runs the hyprlock script, everywhere else it falls back to noctalia's own
+lock screen.
+
+The layout uses `ttf-jetbrains-mono-nerd`. The media card reads track and artist
+information through `playerctl` and stays hidden when nothing is playing.
+Set noctalia's idle `lockCommand` to `~/.config/hypr/scripts/lock.sh` to use the same
+layout on idle. Noctalia's own settings are not tracked in this repository.
 ## Verification
 
 Useful checks after changes:
@@ -107,6 +125,12 @@ Useful checks after changes:
 bash -n setup.sh
 stow --simulate -t ~ home
 stow --simulate -t ~/.config config
+```
+
+For lock screen script changes:
+
+```bash
+bash -n config/hypr/scripts/lock.sh
 ```
 
 For Fish config changes:

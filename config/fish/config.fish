@@ -66,3 +66,8 @@ zoxide init fish | source
 
 # Added by Antigravity CLI installer
 set -gx PATH "/home/chengongliang/.local/bin" $PATH
+
+# GitHub token (GITHUB_TOKEN / GH_TOKEN)
+if test -f ~/.config/secrets/github.fish
+    source ~/.config/secrets/github.fish
+end

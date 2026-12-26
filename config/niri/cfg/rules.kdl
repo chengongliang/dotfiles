@@ -35,7 +35,7 @@
 
     // 终端 / 文件管理器 / spotify 开 blur
     window-rule {
-        match app-id="(alacritty|kitty|ghostty|nautilus|Spotify)"
+        match app-id="(alacritty|kitty|ghostty|nautilus|[Ss]potify)"
 
         background-effect {
             blur true
@@ -68,14 +68,14 @@
     // 叠加成毛玻璃。0.0 全透明 / 1.0 不透明，取 0.85。
     // 注意不要写到上面的无 match 全局规则里：全屏视频/游戏会跟着发灰。
     window-rule {
-        match app-id="antigravity|herdr-app|lobehub|marktext|netcatty|OpenLens|Paseo|Lens|kettu"
+        match app-id="brave|antigravity|herdr-app|lobehub|marktext|netcatty|OpenLens|Paseo|Lens|kettu"
         default-column-width { proportion 1.0; }
         opacity 0.85
     }
 
-    // app-id 大小写敏感，Spotify 必须大写；宽度沿用上面的全局 0.8，只单压透明度。
+    // app-id 大小写敏感，兼容 Spotify / spotify；宽度沿用上面的全局 0.8，只单压透明度。
     window-rule {
-        match app-id="Spotify"
+        match app-id="[Ss]potify"
         opacity 0.75
     }
 

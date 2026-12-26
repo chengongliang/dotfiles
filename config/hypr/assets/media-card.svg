@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="110" viewBox="0 0 350 110">
+  <rect width="350" height="110" rx="20" fill="#585b70" fill-opacity="0.4"/>
+  <rect x="12" y="9" width="92" height="92" rx="8" fill="#313244"/>
+  <path d="M55 67V43l18-4v24 M55 67a5 4 0 1 1-10 0a5 4 0 1 1 10 0 M73 63a5 4 0 1 1-10 0a5 4 0 1 1 10 0"
+        fill="none" stroke="#bac2de" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- track -->
+</svg>

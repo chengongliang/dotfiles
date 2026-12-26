@@ -92,10 +92,25 @@ stow -t ~/.config config
 | 终端 | Kitty、Alacritty、Ghostty |
 | Zellij | 显式键位配置、strider 文件选择器、session-manager 欢迎屏 |
 | 窗口管理器 | niri |
-| 锁屏 | noctalia shell（`Mod+Alt+L` -> `niri/scripts/lock.sh`）|
+| 锁屏 | 可选 hyprlock，使用 Hyprlock-Dots Layout 12；其余机器回退 noctalia |
 | CLI 工具 | btop、bottom、fastfetch、lazygit、yazi、paru |
 | Git | XDG 全局 ignore 文件（身份与代理配置仅在本地维护） |
 
+### 锁屏
+
+`config/hypr/` 改自 [Hyprlock-Dots Layout 12](https://github.com/mahaveergurjar/Hyprlock-Dots#layout-12)：
+沿用原版自带左侧模糊的星空壁纸，左栏显示时钟、日期、用户名、密码框和媒体卡片。
+锁屏壁纸固定，不再随 noctalia 的桌面壁纸切换。
+
+它是**可选**组件，只在需要的机器上启用：`setup.sh` 会询问一次（也可用
+`WITH_HYPR=1` 强制启用）；不启用时跳过 `hyprlock`/字体包，stow 部署用
+`--ignore='^hypr$'` 排除该目录。niri 快捷键 `Mod+Alt+L` 始终指向
+`~/.config/niri/scripts/lock.sh` —— 一个小垫片：部署了可选配置且装有
+`hyprlock` 的机器走 hyprlock 脚本，其余机器回退 noctalia 自带锁屏。
+
+字体使用 `ttf-jetbrains-mono-nerd`，媒体卡片通过 `playerctl` 读取歌曲和歌手；
+未播放音乐时默认隐藏。noctalia 的空闲锁屏 `lockCommand` 可以指向
+`~/.config/hypr/scripts/lock.sh`；noctalia 的设置不纳入仓库，新机器上需手动设置。
 ## 验证
 
 修改后常用检查：
@@ -104,6 +119,12 @@ stow -t ~/.config config
 bash -n setup.sh
 stow --simulate -t ~ home
 stow --simulate -t ~/.config config
+```
+
+修改锁屏脚本后：
+
+```bash
+bash -n config/hypr/scripts/lock.sh
 ```
 
 修改 Fish 配置后：

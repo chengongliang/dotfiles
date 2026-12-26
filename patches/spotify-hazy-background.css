@@ -1,0 +1,25 @@
+/* Spotify 1.3.8 移除了 .Root__top-container。用导航栏和主面板定位新版布局，
+   不依赖每版都会变的类名，也不在仍有旧容器的版本重复画背景。 */
+.Root:not(:has(.Root__top-container)) > div:has(#global-nav-bar):has(> #main-view) {
+  isolation: isolate;
+  background-color: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--image_url, none) center / cover no-repeat;
+    filter: blur(var(--blur, 15px)) contrast(var(--cont, 50%))
+      saturate(var(--satu, 70%)) brightness(var(--bright, 120%));
+    opacity: 0.55;
+    transition: background-image var(--fade-time, 0.4s) ease;
+  }
+
+  /* 只清导航栏和播放栏的面板底色；保留搜索框、按钮及歌单自身的样式。 */
+  & #global-nav-bar,
+  & > :has([data-testid="now-playing-bar"]) {
+    background-color: transparent;
+  }
+}
